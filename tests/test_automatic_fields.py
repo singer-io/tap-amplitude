@@ -1,11 +1,9 @@
-from base import SyncIntegrationTestCase
+from tap_tester.base_suite_tests.automatic_fields_test import MinimumSelectionTest
+
+from base import AmplitudeIntegrationTest
 
 
-class TestAutomaticFields(SyncIntegrationTestCase):
-    def test_emits_automatic_fields_without_explicit_selection(self):
-        self.replace_rows(1)
-
-        records = self.records(self.run_sync([]))
-
-        self.assertEqual(1, len(records))
-        self.assertEqual({"UUID", "SERVER_UPLOAD_TIME"}, set(records[0]))
+class AutomaticFieldsTest(MinimumSelectionTest, AmplitudeIntegrationTest):
+    @staticmethod
+    def name():
+        return "tap_tester_amplitude_automatic_fields_test"

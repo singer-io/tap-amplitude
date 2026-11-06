@@ -1,11 +1,9 @@
-from base import SyncIntegrationTestCase
+from tap_tester.base_suite_tests.all_fields_test import AllFieldsTest as TapTesterAllFieldsTest
+
+from base import AmplitudeIntegrationTest
 
 
-class TestAllFields(SyncIntegrationTestCase):
-    def test_emits_all_selected_fields(self):
-        self.replace_rows(1)
-
-        records = self.records(self.run_sync(self.columns))
-
-        self.assertEqual(1, len(records))
-        self.assertEqual(set(self.columns), set(records[0]))
+class AllFieldsTest(TapTesterAllFieldsTest, AmplitudeIntegrationTest):
+    @staticmethod
+    def name():
+        return "tap_tester_amplitude_all_fields_test"

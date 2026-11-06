@@ -30,8 +30,9 @@ jobs:
           command: |
             source /usr/local/share/virtualenvs/tap-amplitude/bin/activate
             coverage run --source=tap_amplitude --append -m pytest tests/mockedtests -v --junitxml=test_output/integration-report.xml
-            - run:
-          name: 'Integration Tests'
+
+      - run:
+          name: 'Snowflake Integration Tests'
           command: |
             source /usr/local/share/virtualenvs/tap-tester/bin/activate
             uv pip install .
@@ -39,12 +40,14 @@ jobs:
             aws s3 cp s3://com-stitchdata-dev-deployment-assets/environments/tap-tester/tap_tester_sandbox dev_env.sh
             source dev_env.sh
             unset USE_STITCH_BACKEND
-            mkdir /tmp/${CIRCLE_PROJECT_REPONAME}
+            mkdir -p /tmp/${CIRCLE_PROJECT_REPONAME}
             export STITCH_CONFIG_DIR=/tmp/${CIRCLE_PROJECT_REPONAME}
-            for test_file in tests/test_*.py
-            do
-              run-test --tap=tap-amplitude ${test_file}
-            done      
+            : "${TAP_SNOWFLAKE_USERNAME:?Set TAP_SNOWFLAKE_USERNAME in the CircleCI context}"
+            : "${TAP_SNOWFLAKE_PASSWORD:?Set TAP_SNOWFLAKE_PASSWORD in the CircleCI context}"
+            : "${TAP_SNOWFLAKE_ACCOUNT:?Set TAP_SNOWFLAKE_ACCOUNT in the CircleCI context}"
+            : "${TAP_SNOWFLAKE_DATABASE:?Set TAP_SNOWFLAKE_DATABASE in the CircleCI context}"
+            : "${TAP_SNOWFLAKE_WAREHOUSE:?Set TAP_SNOWFLAKE_WAREHOUSE in the CircleCI context}"
+            run-test --tap=tap-amplitude tests
       - run:
           name: 'Coverage Report'
           command: |
